@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Supper at Emmaus (1601) - Caravaggio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Theme Colors: Caravaggio Style (Deep Red/Brown & Chiaroscuro) */
+            --primary-brown: #4a2c2a; /* สีแดงเลือดหมูเข้ม/น้ำตาลไหม้ */
+            --accent-gold: #c5a059;   /* สีทองเก่าๆ */
+            --bg-color: #f4f1ea;      /* สีครีมเหมือนผ้าปูโต๊ะในภาพ */
+            --text-color: #212121;
+            --modal-bg: rgba(10, 5, 5, 0.95); /* พื้นหลัง Modal สีดำเข้มเน้นแสงเงา */
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        body.lang-en-active {
+            font-family: 'Merriweather', serif;
+        }
+
+        /* --- Language Toggle --- */
+        .lang-switch {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: white;
+            border: 1px solid #dcdcdc;
+            border-radius: 25px;
+            padding: 6px 16px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-weight: bold;
+            color: var(--primary-brown);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            z-index: 50;
+            font-size: 0.9rem;
+        }
+        .lang-switch:hover {
+            background-color: var(--primary-brown);
+            color: var(--accent-gold);
+        }
+
+        /* --- Main Card --- */
+        .gallery-item {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(74, 44, 42, 0.15);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .image-container {
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .artwork-image {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            border: 8px solid #2b1b17; /* กรอบไม้สีเข้ม */
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        h1.artwork-title {
+            font-weight: 700;
+            color: var(--primary-brown);
+            margin: 10px 0;
+            font-size: 1.5rem;
+            line-height: 1.3;
+        }
+
+        /* --- Artist Profile --- */
+        .artist-profile {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 15px 0 25px 0;
+            background-color: #efebe9;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid #d7ccc8;
+        }
+
+        .artist-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-gold);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .artist-info {
+            text-align: left;
+            line-height: 1.2;
+        }
+
+        .artist-name {
+            font-weight: 600;
+            color: var(--primary-brown);
+            font-size: 0.95rem;
+            display: block;
+        }
+
+        .artist-date {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 250px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-art { background-color: var(--primary-brown); color: white; }
+        .btn-faith { background-color: #8d6e63; color: white; }
+        
+        .btn:active { transform: scale(0.98); }
+
+        /* --- Modal Styles --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-bg);
+            backdrop-filter: blur(5px);
+            padding-top: 60px;
+            padding-bottom: 20px;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 0 auto;
+            padding: 25px;
+            width: 85%;
+            max-width: 600px;
+            border-radius: 16px;
+            position: relative;
+            text-align: left;
+            line-height: 1.7;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .modal-content h2 { 
+            color: var(--primary-brown); 
+            border-bottom: 3px solid var(--accent-gold); 
+            padding-bottom: 10px; 
+            margin-top: 0;
+            font-size: 1.3rem;
+        }
+        
+        .modal-content h3 { color: #5d4037; margin-top: 25px; margin-bottom: 10px; font-size: 1.1rem; border-left: 4px solid var(--accent-gold); padding-left: 10px;}
+        .modal-content ul { padding-left: 20px; margin: 10px 0; }
+        .modal-content li { margin-bottom: 10px; }
+
+        .highlight-quote {
+            background-color: #efebe9;
+            border-left: 4px solid var(--primary-brown);
+            padding: 15px;
+            margin: 15px 0;
+            font-style: italic;
+            color: #3e2723;
+            border-radius: 4px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            color: #aaa;
+            cursor: pointer;
+            line-height: 1;
+        }
+        
+        /* Audio Controls */
+        .audio-controls {
+            background-color: #eceff1;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .audio-btn {
+            background: white; border: 1px solid #ccc; padding: 6px 12px; 
+            border-radius: 20px; cursor: pointer; display: flex; align-items: center; gap: 5px;
+            font-size: 0.85rem; font-weight: bold;
+        }
+        .audio-btn.playing { background-color: var(--accent-gold); border-color: var(--accent-gold); color: white; }
+
+        /* Helpers */
+        .lang-en { display: none; }
+        .lang-th { display: block; }
+        
+        @media (min-width: 600px) {
+            .btn { width: auto; }
+            .modal-overlay { padding-top: 100px; }
+        }
+    </style>
+</head>
+<body id="main-body">
+
+    <div class="lang-switch" onclick="toggleLanguage()">
+        <span style="font-size: 1.2em;">🌐</span> <span id="lang-text">TH</span>
+    </div>
+
+    <div class="gallery-item">
+        <div class="image-container">
+            <img src="https://raw.githubusercontent.com/bch1949/pic/refs/heads/main/Supper_at_Emmaus.jpg" alt="Supper at Emmaus" class="artwork-image">
+        </div>
+        
+        <h1 class="artwork-title">
+            <span class="lang-th">อาหารค่ำที่เอมมาอูส<br>(The Supper at Emmaus)</span>
+            <span class="lang-en">The Supper at Emmaus</span>
+        </h1>
+
+        <div class="artist-profile">
+            <img src="https://raw.githubusercontent.com/bch1949/pic/refs/heads/main/Caravaggio.jpg" alt="Caravaggio" class="artist-img">
+            <div class="artist-info">
+                <span class="artist-name">
+                    <span class="lang-th">คาราวัจโจ</span>
+                    <span class="lang-en">Caravaggio</span>
+                </span>
+                <span class="artist-date">
+                    <span class="lang-th">1601 • สีน้ำมันบนผ้าใบ</span>
+                    <span class="lang-en">1601 • Oil on canvas</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-art" onclick="openModal('modalArt')">
+                <span>🎨</span> 
+                <span class="lang-th">ความหมาย & สัญลักษณ์</span>
+                <span class="lang-en">Curatorial Analysis</span>
+            </button>
+            <button class="btn btn-faith" onclick="openModal('modalFaith')">
+                <span>✝️</span> 
+                <span class="lang-th">เรื่องราวในพระคัมภีร์</span>
+                <span class="lang-en">Biblical Narrative</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="modalArt" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modalArt')">&times;</span>
+            
+            <div class="audio-controls">
+                <span class="lang-th" style="font-weight:bold; color:#555">🎧 ฟังคำบรรยาย</span>
+                <span class="lang-en" style="font-weight:bold; color:#555">🎧 Listen</span>
+                <div style="display:flex; gap:10px;">
+                    <button class="audio-btn" id="btn-play-art" onclick="toggleSpeech('text-art', 'btn-play-art')">▶ Play</button>
+                    <button class="audio-btn" onclick="stopSpeech()">⏹ Stop</button>
+                </div>
+            </div>
+
+            <div id="text-art">
+                <div class="lang-th">
+                    <h2>🎨 รายละเอียดสำคัญและสัญลักษณ์</h2>
+                    
+                    <h3>1. พระเยซู (The Youthful Christ)</h3>
+                    <p>ทรงถูกวาดให้ดู <strong>อายุน้อยและไม่มีเครา</strong> แตกต่างจากภาพทั่วไป พระหัตถ์ยกขึ้นอวยพรขนมปังเป็นท่าเดียวกับในภาพ <em>The Last Supper</em> ทำให้ศิษย์จำพระองค์ได้ทันที</p>
+
+                    <h3>2. ปฏิกิริยาของศิษย์</h3>
+                    <ul>
+                        <li><strong>ศิษย์ทางซ้าย:</strong> ตกใจจนเกือบจะลุกพรวด ข้อศอกที่ทะลุเสื้อผ้าขาดวิ่น สื่อถึงความยากจนและความเป็นมนุษย์ปุถุชน</li>
+                        <li><strong>ศิษย์ทางขวา:</strong> กางแขนออกกว้าง เลียนแบบท่า <strong>การตรึงกางเขน</strong> เตือนใจถึงการเสียสละของพระองค์</li>
+                    </ul>
+
+                    <h3>3. เจ้าของบ้าน (The Innkeeper)</h3>
+                    <p>ยืนอยู่ข้างพระเยซูด้วยใบหน้าเฉยเมย สื่อถึงผู้ที่อยู่ใกล้ชิดความจริงแต่กลับ <strong>“มืดบอด”</strong> (Spiritually Blind) มองไม่เห็นความศักดิ์สิทธิ์ที่อยู่ตรงหน้า</p>
+
+                    <h3>4. ตะกร้าผลไม้และสัญลักษณ์ลับ</h3>
+                    <ul>
+                        <li><strong>ตะกร้าหมิ่นเหม่:</strong> วางที่ขอบโต๊ะเหมือนจะตกลงมา (เทคนิค Trompe-l'œil) สื่อถึงความไม่แน่นอนของชีวิต</li>
+                        <li><strong>แอปเปิลเน่า:</strong> สื่อถึงบาปกำเนิด (Original Sin)</li>
+                        <li><strong>องุ่นและทับทิม:</strong> สื่อถึงพระโลหิต และการฟื้นคืนพระชนม์</li>
+                        <li><strong>เงารูปปลา:</strong> เงาของตะกร้าบนผ้าปูโต๊ะเป็นรูปปลา (Ichthys) สัญลักษณ์ลับแทนพระนามพระเยซู</li>
+                    </ul>
+                </div>
+
+                <div class="lang-en">
+                    <h2>🎨 Curatorial Analysis & Symbolism</h2>
+                    
+                    <h3>1. The Youthful Christ</h3>
+                    <p>Caravaggio depicts Jesus as <strong>young and beardless</strong>. His raised hand, blessing the bread, echoes the gesture of <em>The Last Supper</em>, sparking the disciples' recognition.</p>
+
+                    <h3>2. The Reaction of the Disciples</h3>
+                    <ul>
+                        <li><strong>On the Left:</strong> Starts in shock, ready to leap up. The torn sleeve highlights poverty and raw humanity.</li>
+                        <li><strong>On the Right:</strong> Throws arms wide in a gesture mirroring the <strong>Crucifixion</strong>, reminding us of Christ’s sacrifice.</li>
+                    </ul>
+
+                    <h3>3. The Blindness of the Host</h3>
+                    <p>The innkeeper stands close but with indifferent confusion. He represents those physically close to the Truth but remaining <strong>"spiritually blind."</strong></p>
+
+                    <h3>4. The Fruit Basket & Hidden Symbols</h3>
+                    <ul>
+                        <li><strong>Teetering Basket:</strong> Precariously placed on the edge (Trompe-l'œil), reminding us of life's fragility.</li>
+                        <li><strong>Rotten Apple:</strong> Symbol of Original Sin.</li>
+                        <li><strong>Grapes & Pomegranate:</strong> Represent the Blood of Christ and the Resurrection.</li>
+                        <li><strong>The Hidden Ichthys:</strong> The basket casts a shadow in the shape of a <strong>fish</strong>, a secret symbol for Jesus used by early Christians.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalFaith" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modalFaith')">&times;</span>
+
+            <div class="audio-controls">
+                <span class="lang-th" style="font-weight:bold; color:#555">🎧 ฟังพระคัมภีร์</span>
+                <span class="lang-en" style="font-weight:bold; color:#555">🎧 Listen</span>
+                <div style="display:flex; gap:10px;">
+                    <button class="audio-btn" id="btn-play-faith" onclick="toggleSpeech('text-faith', 'btn-play-faith')">▶ Play</button>
+                    <button class="audio-btn" onclick="stopSpeech()">⏹ Stop</button>
+                </div>
+            </div>
+
+            <div id="text-faith">
+                <div class="lang-th">
+                    <h2>✝️ เรื่องราวจากพระคัมภีร์</h2>
+                    <p>แรงบันดาลใจจาก: <strong>ลูกา 24:13-35</strong></p>
+                    <p>ภาพนี้จับวินาทีสำคัญที่สุดของการเดินทางสู่เอมมาอูส เมื่อศิษย์สองคนเชิญชายแปลกหน้าร่วมโต๊ะอาหาร...</p>
+                    
+                    <div class="highlight-quote">
+                        <p><strong>ข้อ 30:</strong> เมื่อประทับที่โต๊ะอาหารกับพวกเขา พระองค์ทรงหยิบขนมปัง ขอพระพร แล้วทรงหักส่งให้เขา</p>
+                        <p><strong>ข้อ 31:</strong> ตาของเขาทั้งสองก็เปิดออกและเขาก็จำพระองค์ได้ แล้วพระองค์ก็อันตรธานไปจากเขา</p>
+                    </div>
+
+                    <h3>บทเรียนแห่งการ "ตาสว่าง"</h3>
+                    <p>คาราวัจโจเลือกวาดวินาทีที่ "ดวงตาเปิดออก" ศิษย์ไม่ได้จำพระองค์ได้จากหน้าตา แต่จำได้จากการกระทำ (การหักขนมปัง) สอนเราว่าบางครั้งพระเจ้าเปิดเผยพระองค์ในกิจวัตรที่ดูธรรมดาที่สุด</p>
+                </div>
+
+                <div class="lang-en">
+                    <h2>✝️ The Biblical Narrative</h2>
+                    <p>Inspired by: <strong>Luke 24:13–35</strong></p>
+                    <p>This dramatic scene captures the climax where two grieving disciples unknowingly invite the risen Christ to dine.</p>
+
+                    <div class="highlight-quote">
+                        <p><strong>Verse 30:</strong> "When he was at table with them, he took the bread and blessed and broke it and gave it to them."</p>
+                        <p><strong>Verse 31:</strong> "And their eyes were opened, and they recognized him. And he vanished from their sight."</p>
+                    </div>
+
+                    <h3>The Moment of Recognition</h3>
+                    <p>Caravaggio freezes the moment of realization. They recognized Him not by His face, but by His action (the breaking of bread), teaching us that God often reveals Himself in the most ordinary acts.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'th';
+        let synthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        let activeBtnId = null;
+
+        function toggleLanguage() {
+            stopSpeech();
+            if (currentLang === 'th') {
+                currentLang = 'en';
+                document.getElementById('lang-text').innerText = 'EN';
+                document.body.classList.add('lang-en-active');
+            } else {
+                currentLang = 'th';
+                document.getElementById('lang-text').innerText = 'TH';
+                document.body.classList.remove('lang-en-active');
+            }
+            updateLangDisplay();
+        }
+
+        function updateLangDisplay() {
+            const thElements = document.querySelectorAll('.lang-th');
+            const enElements = document.querySelectorAll('.lang-en');
+            if (currentLang === 'en') {
+                thElements.forEach(el => el.style.display = 'none');
+                enElements.forEach(el => { el.style.display = (el.tagName === 'SPAN' || el.tagName === 'STRONG') ? 'inline' : 'block'; });
+            } else {
+                enElements.forEach(el => el.style.display = 'none');
+                thElements.forEach(el => { el.style.display = (el.tagName === 'SPAN' || el.tagName === 'STRONG') ? 'inline' : 'block'; });
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = "block";
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = "none";
+            document.body.style.overflow = "auto";
+            stopSpeech();
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.style.display = "none";
+                document.body.style.overflow = "auto";
+                stopSpeech();
+            }
+        }
+
+        function toggleSpeech(contentId, btnId) {
+            const btn = document.getElementById(btnId);
+            const contentDiv = document.getElementById(contentId);
+            const visibleContent = contentDiv.querySelector(currentLang === 'th' ? '.lang-th' : '.lang-en');
+            const textToRead = visibleContent.innerText;
+
+            if (synthesis.speaking && !synthesis.paused && activeBtnId === btnId) {
+                synthesis.pause();
+                btn.innerText = "▶ Resume";
+                btn.classList.remove('playing');
+            } else if (synthesis.paused && activeBtnId === btnId) {
+                synthesis.resume();
+                btn.innerText = "⏸ Pause";
+                btn.classList.add('playing');
+            } else {
+                stopSpeech();
+                activeBtnId = btnId;
+                currentUtterance = new SpeechSynthesisUtterance(textToRead);
+                currentUtterance.lang = currentLang === 'th' ? 'th-TH' : 'en-US';
+                currentUtterance.rate = 1.0;
+                currentUtterance.onend = function() {
+                    btn.innerText = "▶ Play";
+                    btn.classList.remove('playing');
+                    activeBtnId = null;
+                };
+                synthesis.speak(currentUtterance);
+                btn.innerText = "⏸ Pause";
+                btn.classList.add('playing');
+            }
+        }
+
+        function stopSpeech() {
+            synthesis.cancel();
+            if (activeBtnId) {
+                const btn = document.getElementById(activeBtnId);
+                if(btn) btn.innerText = "▶ Play";
+                if(btn) btn.classList.remove('playing');
+                activeBtnId = null;
+            }
+        }
+
+        updateLangDisplay();
+    </script>
+</body>
+</html>
